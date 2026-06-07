@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BI | Надо Брать</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2D3748;
+            --accent: #C9A84C;
+            --accent-light: #F0D98C;
+            --accent-dark: #A07830;
+            --bg: #FAFAF7;
+            --card-bg: #FFFFFF;
+            --sidebar-bg: #2D2D2D;
+            --text-main: #2D3748;
+            --text-secondary: #718096;
+            --success: #38A169;
+            --warning: #D69E2E;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 10px 30px rgba(201, 168, 76, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SIDEBAR ------------------------------------------------------------- */
+        aside {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            color: #FFFFFF;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 4px 0 25px rgba(0, 0, 0, 0.15);
+        }
+
+        aside::-webkit-scrollbar {
+            width: 4px;
+        }
+        aside::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2));
+        }
+
+        .logo-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #FFFFFF;
+        }
+        
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .upload-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .upload-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+
+        .dropzone {
+            border: 2px dashed rgba(201, 168, 76, 0.3);
+            border-radius: var(--border-radius);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: rgba(255, 255, 255, 0.02);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--accent);
+            background-color: rgba(201, 168, 76, 0.05);
+        }
+
+        .dropzone-icon {
+            font-size: 1.5rem;
+            color: var(--accent-light);
+        }
+
+        .dropzone-text {
+            font-size: 0.8rem;
+            color: #A0AEC0;
+            line-height: 1.4;
+        }
+
+        .dropzone-input {
+            display: none;
+        }
+
+        .filters-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #A0AEC0;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-select-container {
+            position: relative;
+        }
+
+        .select-btn {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: #E2E8F0;
+            padding: 0.65rem 1rem;
+            font-size: 0.85rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .select-btn:hover {
+            border-color: var(--accent);
+            background-color: rgba(255, 255, 255, 0.09);
+        }
+
+        .select-btn::after {
+            content: "▼";
+            font-size: 0.6rem;
+            color: var(--accent);
+            transition: var(--transition);
+        }
+
+        .select-btn.open::after {
+            transform: rotate(180deg);
+        }
+
+        .select-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: #333333;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            margin-top: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            padding: 0.5rem;
+        }
+
+        .select-dropdown::-webkit-scrollbar {
+            width: 3px;
+        }
+        .select-dropdown::-webkit-scrollbar-thumb {
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+
+        .select-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .dropdown-option:hover {
+            background-color: rgba(201, 168, 76, 0.15);
+            color: #FFFFFF;
+        }
+
+        .dropdown-option input[type="checkbox"] {
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .date-input {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: #E2E8F0;
+            padding: 0.65rem 1rem;
+            font-size: 0.85rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .date-input:focus {
+            border-color: var(--accent);
+            background-color: rgba(255, 255, 255, 0.09);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: auto;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #FFFFFF;
+            border: none;
+            box-shadow: 0 4px 10px rgba(160, 120, 48, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(160, 120, 48, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #E2E8F0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent);
+            color: #FFFFFF;
+        }
+
+        /* --- MAIN CONTENT -------------------------------------------------------- */
+        main {
+            margin-left: 300px;
+            width: calc(100% - 300px);
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #E2E8F0;
+            padding-bottom: 1.25rem;
+        }
+
+        .header-left h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .header-left p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .dataset-badge {
+            background-color: var(--card-bg);
+            border: 1px solid #E2E8F0;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .dataset-badge::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* --- KPI GRID ------------------------------------------------------------ */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .kpi-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(201, 168, 76, 0.25);
+        }
+
+        .kpi-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--accent);
+            transform: scaleY(0);
+            transition: var(--transition);
+            transform-origin: bottom;
+        }
+
+        .kpi-card:hover::after {
+            transform: scaleY(1);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kpi-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-icon {
+            font-size: 1.25rem;
+            background-color: rgba(201, 168, 76, 0.1);
+            color: var(--accent-dark);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+        }
+
+        .kpi-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* --- DASHBOARD CHARTS GRID ----------------------------------------------- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.75rem;
+        }
+
+        .dashboard-grid.equal {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .chart-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.75rem;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            transition: var(--transition);
+            min-height: 380px;
+        }
+
+        .chart-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .chart-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .chart-container {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- AGENT TABLET / LEADERBOARD ----------------------------------------- */
+        .agent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .agent-list::-webkit-scrollbar {
+            width: 3px;
+        }
+        .agent-list::-webkit-scrollbar-thumb {
+            background-color: #E2E8F0;
+            border-radius: 2px;
+        }
+
+        .agent-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            transition: var(--transition);
+        }
+
+        .agent-row:hover {
+            border-color: var(--accent-light);
+            background-color: #FFFFFF;
+            transform: translateX(3px);
+        }
+
+        .agent-rank {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background-color: #E2E8F0;
+            color: var(--primary);
+        }
+
+        .agent-row:nth-child(1) .agent-rank {
+            background-color: var(--accent);
+            color: #FFFFFF;
+        }
+        .agent-row:nth-child(2) .agent-rank {
+            background-color: #CBD5E1;
+            color: var(--primary);
+        }
+        .agent-row:nth-child(3) .agent-rank {
+            background-color: #E2E8F0;
+            color: var(--primary);
+        }
+
+        .agent-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .agent-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .agent-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .agent-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: right;
+        }
+
+        /* --- DATA TABLE ---------------------------------------------------------- */
+        .table-section {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.75rem;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .table-search {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+            width: 300px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .table-search:focus {
+            border-color: var(--accent);
+            background-color: #FFFFFF;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background-color: #F8FAFC;
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 1rem;
+            border-bottom: 1px solid #E2E8F0;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #F1F5F9;
+            color: var(--primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #FAFAF9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.sold {
+            background-color: rgba(56, 161, 105, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.in_progress {
+            background-color: rgba(214, 158, 46, 0.1);
+            color: var(--warning);
+        }
+
+        .status-badge.cancelled {
+            background-color: rgba(229, 62, 62, 0.1);
+            color: #E53E3E;
+        }
+
+        /* --- NOTIFICATION & SPINNER ---------------------------------------------- */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: #2D3748;
+            color: #FFFFFF;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 200;
+            transform: translateY(150%);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            border-left: 4px solid var(--accent);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            border-left-color: #E53E3E;
+        }
+
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(250, 250, 247, 0.8);
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .loader.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(201, 168, 76, 0.2);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        /* Responsive */
+        @media(max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside>
+        <div class="logo-container">
+            <div class="logo-icon">🏢</div>
+            <div class="logo-text">НАДО <span>БРАТЬ</span></div>
+        </div>
+
+        <!-- EXCEL UPLOADER -->
+        <div class="upload-section">
+            <div class="upload-title">База данных (Excel)</div>
+            <label class="dropzone" id="dropzone">
+                <div class="dropzone-icon">📥</div>
+                <div class="dropzone-text">Перетащите Excel-файл сюда или нажмите для выбора</div>
+                <input type="file" id="excel-file-input" class="dropzone-input" accept=".xlsx, .xls">
+            </label>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters-section">
+            <div class="upload-title">Фильтры</div>
+            
+            <!-- Date Filter -->
+            <div class="filter-group">
+                <div class="filter-label">Период сделок</div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="date" id="filter-date-start" class="date-input" placeholder="От">
+                    <span style="color: #A0AEC0; font-size: 0.8rem;">—</span>
+                    <input type="date" id="filter-date-end" class="date-input" placeholder="До">
+                </div>
+            </div>
+
+            <!-- District Multiselect -->
+            <div class="filter-group">
+                <div class="filter-label">Районы</div>
+                <div class="custom-select-container">
+                    <button class="select-btn" id="select-district-btn">Все районы</button>
+                    <div class="select-dropdown" id="select-district-dropdown"></div>
+                </div>
+            </div>
+
+            <!-- Property Type Multiselect -->
+            <div class="filter-group">
+                <div class="filter-label">Тип недвижимости</div>
+                <div class="custom-select-container">
+                    <button class="select-btn" id="select-type-btn">Все типы</button>
+                    <div class="select-dropdown" id="select-type-dropdown"></div>
+                </div>
+            </div>
+
+            <!-- Rooms Multiselect -->
+            <div class="filter-group">
+                <div class="filter-label">Количество комнат</div>
+                <div class="custom-select-container">
+                    <button class="select-btn" id="select-rooms-btn">Все варианты</button>
+                    <div class="select-dropdown" id="select-rooms-dropdown"></div>
+                </div>
+            </div>
+
+            <!-- Agent Multiselect -->
+            <div class="filter-group">
+                <div class="filter-label">Агенты</div>
+                <div class="custom-select-container">
+                    <button class="select-btn" id="select-agent-btn">Все агенты</button>
+                    <div class="select-dropdown" id="select-agent-dropdown"></div>
+                </div>
+            </div>
+
+            <!-- Status Multiselect -->
+            <div class="filter-group">
+                <div class="filter-label">Статус сделки</div>
+                <div class="custom-select-container">
+                    <button class="select-btn" id="select-status-btn">Все статусы</button>
+                    <div class="select-dropdown" id="select-status-dropdown"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="action-buttons">
+            <button class="btn btn-primary" id="btn-export">
+                <span>📤</span>Экспорт в Excel
+            </button>
+            <button class="btn btn-secondary" id="btn-reset">
+                <span>🔄</span>Сбросить фильтры & БД
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- HEADER -->
+        <header>
+            <div class="header-left">
+                <h1>Панель аналитики недвижимости «Надо Брать»</h1>
+                <p>Интерактивный BI-мониторинг показателей продаж, объектов и агентов</p>
+            </div>
+            <div class="dataset-badge" id="active-db-badge">Подключена стандартная БД</div>
+        </header>
+
+        <!-- KPI CARDS -->
+        <div class="kpi-container">
+            <!-- Total Revenue -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-title">Сумма закрытых сделок</div>
+                    <div class="kpi-icon">₽</div>
+                </div>
+                <div class="kpi-value" id="kpi-revenue">0 ₽</div>
+                <div class="kpi-sub" id="kpi-sub-revenue">Только статус "Продано"</div>
+            </div>
+
+            <!-- Sold Count -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-title">Количество продаж</div>
+                    <div class="kpi-icon">📈</div>
+                </div>
+                <div class="kpi-value" id="kpi-sales-count">0</div>
+                <div class="kpi-sub" id="kpi-sub-active">В процессе сделки: 0</div>
+            </div>
+
+            <!-- Avg sqm price -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-title">Средний кв. метр</div>
+                    <div class="kpi-icon">📐</div>
+                </div>
+                <div class="kpi-value" id="kpi-sqm-price">0 ₽</div>
+                <div class="kpi-sub">По проданным объектам</div>
+            </div>
+
+            <!-- Avg area -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-title">Средняя площадь</div>
+                    <div class="kpi-icon">🏘️</div>
+                </div>
+                <div class="kpi-value" id="kpi-avg-area">0 м²</div>
+                <div class="kpi-sub">По всем объектам в выборке</div>
+            </div>
+
+            <!-- Avg days on market -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-title">Срок экспозиции</div>
+                    <div class="kpi-icon">⏱️</div>
+                </div>
+                <div class="kpi-value" id="kpi-exposure">0 дн.</div>
+                <div class="kpi-sub">Среднее время до продажи</div>
+            </div>
+        </div>
+
+        <!-- CHARTS GRID ROW 1 -->
+        <div class="dashboard-grid">
+            <!-- Sales & Price Dynamics -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-title">Динамика продаж и стоимости кв. метра</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-dynamics"></canvas>
+                </div>
+            </div>
+
+            <!-- Property Types Breakdown -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-title">Структура продаж по типам</div>
+                </div>
+                <div class="chart-container" style="display: flex; justify-content: center; align-items: center;">
+                    <canvas id="chart-types" style="max-height: 280px; max-width: 280px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS GRID ROW 2 -->
+        <div class="dashboard-grid equal">
+            <!-- Districts Sales Volume -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-title">Объемы продаж по районам (млн ₽)</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-districts"></canvas>
+                </div>
+            </div>
+
+            <!-- Agent Leaderboard -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-title">Рейтинг агентов (по объему продаж)</div>
+                </div>
+                <div class="agent-list" id="agent-leaderboard">
+                    <!-- Dynamic -->
+                </div>
+            </div>
+        </div>
+
+        <!-- DATA TABLE -->
+        <div class="table-section">
+            <div class="table-controls">
+                <div class="chart-title">Реестр сделок (последние 50 записей)</div>
+                <input type="text" id="table-search-input" class="table-search" placeholder="Поиск по району, агенту, ID...">
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Дата</th>
+                            <th>Район</th>
+                            <th>Тип объекта</th>
+                            <th>Комнат</th>
+                            <th>Площадь</th>
+                            <th>Цена</th>
+                            <th>Агент</th>
+                            <th>Статус</th>
+                            <th>Экспозиция</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deals-table-body">
+                        <!-- Dynamic rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast">
+        <span id="toast-icon">ℹ️</span>
+        <span id="toast-text">Сообщение</span>
+    </div>
+
+    <!-- LOADER -->
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text" id="loader-text">Загрузка данных...</div>
+    </div>
+
+    <!-- JS LOGIC -->
+    <script>
+        // Global variables for charts
+        let chartDynamics = null;
+        let chartTypes = null;
+        let chartDistricts = null;
+
+        // Current active filters
+        const activeFilters = {
+            district: [],
+            property_type: [],
+            rooms: [],
+            agent: [],
+            status: [],
+            date_start: '',
+            date_end: ''
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchData();
+            setupEventListeners();
+            setupDragAndDrop();
+        });
+
+        // Show Toast
+        function showToast(text, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastText.textContent = text;
+            if (isError) {
+                toast.classList.add('error');
+                toastIcon.textContent = '❌';
+            } else {
+                toast.classList.remove('error');
+                toastIcon.textContent = '✅';
+            }
+
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        // Show Loader
+        function setLoader(show, text = 'Загрузка данных...') {
+            const loader = document.getElementById('loader');
+            const loaderText = document.getElementById('loader-text');
+            loaderText.textContent = text;
+            if (show) {
+                loader.classList.add('show');
+            } else {
+                loader.classList.remove('show');
+            }
+        }
+
+        // Build query string from filters
+        function getQueryString() {
+            const params = new URLSearchParams();
+            
+            activeFilters.district.forEach(v => params.append('district', v));
+            activeFilters.property_type.forEach(v => params.append('property_type', v));
+            activeFilters.rooms.forEach(v => params.append('rooms', v));
+            activeFilters.agent.forEach(v => params.append('agent', v));
+            activeFilters.status.forEach(v => params.append('status', v));
+            
+            if (activeFilters.date_start) params.append('date_start', activeFilters.date_start);
+            if (activeFilters.date_end) params.append('date_end', activeFilters.date_end);
+            
+            return params.toString();
+        }
+
+        // Fetch Data from API
+        function fetchData() {
+            const query = getQueryString();
+            const url = `/api/data?${query}`;
+            
+            fetch(url)
+                .then(res => {
+                    if (!res.ok) throw new Error('Ошибка сети при получении данных');
+                    return res.json();
+                })
+                .then(data => {
+                    updateKPIs(data.metrics);
+                    updateCharts(data.charts);
+                    updateTable(data.table);
+                    // Only initialize filters if they are not already populated to prevent resetting dropdowns
+                    initializeDropdownFilters(data.filters);
+                })
+                .catch(err => {
+                    showToast(err.message, true);
+                    console.error(err);
+                });
+        }
+
+        // Update KPI values
+        function updateKPIs(metrics) {
+            document.getElementById('kpi-revenue').textContent = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(metrics.total_sales);
+            document.getElementById('kpi-sales-count').textContent = metrics.deals_count;
+            document.getElementById('kpi-sub-active').textContent = `В процессе сделки: ${metrics.active_deals}`;
+            document.getElementById('kpi-sqm-price').textContent = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(metrics.avg_sqm_price);
+            document.getElementById('kpi-avg-area').textContent = `${metrics.avg_area} м²`;
+            document.getElementById('kpi-exposure').textContent = `${metrics.avg_days_on_market} дн.`;
+        }
+
+        // Update Table
+        let currentTableData = [];
+        function updateTable(tableData) {
+            currentTableData = tableData;
+            renderTableRows(tableData);
+        }
+
+        function renderTableRows(data) {
+            const tbody = document.getElementById('deals-table-body');
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-secondary); padding: 2rem;">Сделки не найдены</td></tr>`;
+                return;
+            }
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                
+                let statusClass = 'in_progress';
+                if (row.status === 'Продано') statusClass = 'sold';
+                if (row.status === 'Отменено') statusClass = 'cancelled';
+
+                const formattedPrice = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(row.price);
+
+                tr.innerHTML = `
+                    <td style="font-weight: 600; color: var(--accent-dark);">${row.id}</td>
+                    <td>${row.date}</td>
+                    <td>${row.district}</td>
+                    <td>${row.type}</td>
+                    <td>${row.rooms}</td>
+                    <td>${row.area} м²</td>
+                    <td style="font-weight: 600;">${formattedPrice}</td>
+                    <td>${row.agent}</td>
+                    <td><span class="status-badge ${statusClass}">${row.status}</span></td>
+                    <td>${row.days} дн.</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Initialize Dropdown DOM Structure
+        let filtersInitialized = false;
+        function initializeDropdownFilters(filters) {
+            if (filtersInitialized) return; // Prevent recreation and losing scroll states
+            
+            // Set min/max dates
+            if (filters.date_min) {
+                document.getElementById('filter-date-start').min = filters.date_min;
+                document.getElementById('filter-date-end').min = filters.date_min;
+            }
+            if (filters.date_max) {
+                document.getElementById('filter-date-start').max = filters.date_max;
+                document.getElementById('filter-date-end').max = filters.date_max;
+            }
+
+            // Populate dropdown contents
+            populateDropdown('select-district-dropdown', filters.districts, 'district');
+            populateDropdown('select-type-dropdown', filters.property_types, 'property_type');
+            populateDropdown('select-rooms-dropdown', filters.rooms, 'rooms');
+            populateDropdown('select-agent-dropdown', filters.agents, 'agent');
+            populateDropdown('select-status-dropdown', filters.statuses, 'status');
+
+            filtersInitialized = true;
+        }
+
+        function populateDropdown(dropdownId, items, filterKey) {
+            const dropdown = document.getElementById(dropdownId);
+            dropdown.innerHTML = '';
+            
+            items.forEach(item => {
+                const label = document.createElement('label');
+                label.className = 'dropdown-option';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = item;
+                checkbox.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        activeFilters[filterKey].push(item);
+                    } else {
+                        activeFilters[filterKey] = activeFilters[filterKey].filter(v => v !== item);
+                    }
+                    updateFilterButtonText(filterKey);
+                    fetchData();
+                });
+
+                label.appendChild(checkbox);
+                label.appendChild(document.createTextNode(item));
+                dropdown.appendChild(label);
+            });
+        }
+
+        function updateFilterButtonText(filterKey) {
+            let buttonId = '';
+            let defaultText = '';
+            
+            if (filterKey === 'district') { buttonId = 'select-district-btn'; defaultText = 'Все районы'; }
+            else if (filterKey === 'property_type') { buttonId = 'select-type-btn'; defaultText = 'Все типы'; }
+            else if (filterKey === 'rooms') { buttonId = 'select-rooms-btn'; defaultText = 'Все варианты'; }
+            else if (filterKey === 'agent') { buttonId = 'select-agent-btn'; defaultText = 'Все агенты'; }
+            else if (filterKey === 'status') { buttonId = 'select-status-btn'; defaultText = 'Все статусы'; }
+
+            const btn = document.getElementById(buttonId);
+            const count = activeFilters[filterKey].length;
+            if (count === 0) {
+                btn.textContent = defaultText;
+            } else if (count === 1) {
+                btn.textContent = activeFilters[filterKey][0];
+            } else {
+                btn.textContent = `Выбрано: ${count}`;
+            }
+        }
+
+        // Setup Dropdown toggle and other handlers
+        function setupEventListeners() {
+            // Dropdown triggers
+            const triggers = [
+                { btn: 'select-district-btn', dropdown: 'select-district-dropdown' },
+                { btn: 'select-type-btn', dropdown: 'select-type-dropdown' },
+                { btn: 'select-rooms-btn', dropdown: 'select-rooms-dropdown' },
+                { btn: 'select-agent-btn', dropdown: 'select-agent-dropdown' },
+                { btn: 'select-status-btn', dropdown: 'select-status-dropdown' }
+            ];
+
+            triggers.forEach(t => {
+                const btn = document.getElementById(t.btn);
+                const dropdown = document.getElementById(t.dropdown);
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    // Close others
+                    triggers.forEach(ot => {
+                        if (ot.btn !== t.btn) {
+                            document.getElementById(ot.dropdown).classList.remove('show');
+                            document.getElementById(ot.btn).classList.remove('open');
+                        }
+                    });
+                    dropdown.classList.toggle('show');
+                    btn.classList.toggle('open');
+                });
+            });
+
+            // Close dropdowns on click outside
+            document.addEventListener('click', (e) => {
+                triggers.forEach(t => {
+                    const dropdown = document.getElementById(t.dropdown);
+                    const btn = document.getElementById(t.btn);
+                    if (!dropdown.contains(e.target) && e.target !== btn) {
+                        dropdown.classList.remove('show');
+                        btn.classList.remove('open');
+                    }
+                });
+            });
+
+            // Date Filters
+            document.getElementById('filter-date-start').addEventListener('change', (e) => {
+                activeFilters.date_start = e.target.value;
+                fetchData();
+            });
+            document.getElementById('filter-date-end').addEventListener('change', (e) => {
+                activeFilters.date_end = e.target.value;
+                fetchData();
+            });
+
+            // Reset Database and Filters
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                setLoader(true, 'Сброс базы данных...');
+                fetch('/api/reset', { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        // Clear active filter selections in UI
+                        document.querySelectorAll('.select-dropdown input[type="checkbox"]').forEach(cb => cb.checked = false);
+                        document.getElementById('filter-date-start').value = '';
+                        document.getElementById('filter-date-end').value = '';
+                        
+                        // Clear state
+                        for (let k in activeFilters) {
+                            if (Array.isArray(activeFilters[k])) activeFilters[k] = [];
+                            else activeFilters[k] = '';
+                        }
+                        
+                        // Reset buttons
+                        updateFilterButtonText('district');
+                        updateFilterButtonText('property_type');
+                        updateFilterButtonText('rooms');
+                        updateFilterButtonText('agent');
+                        updateFilterButtonText('status');
+
+                        filtersInitialized = false; // re-init filters
+                        document.getElementById('active-db-badge').textContent = 'Подключена стандартная БД';
+                        showToast(data.message);
+                        fetchData();
+                    })
+                    .catch(err => showToast(err.message, true))
+                    .finally(() => setLoader(false));
+            });
+
+            // Export to Excel
+            document.getElementById('btn-export').addEventListener('click', () => {
+                const query = getQueryString();
+                window.location.href = `/api/export?${query}`;
+                showToast('Экспорт запущен. Скачивание начнется автоматически.');
+            });
+
+            // Search Table
+            document.getElementById('table-search-input').addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                if (!query) {
+                    renderTableRows(currentTableData);
+                    return;
+                }
+
+                const filtered = currentTableData.filter(row => {
+                    return row.id.toLowerCase().includes(query) || 
+                           row.district.toLowerCase().includes(query) || 
+                           row.agent.toLowerCase().includes(query) || 
+                           row.type.toLowerCase().includes(query) ||
+                           row.status.toLowerCase().includes(query);
+                });
+                renderTableRows(filtered);
+            });
+        }
+
+        // File Uploader via Drag & Drop or Input Selection
+        function setupDragAndDrop() {
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('excel-file-input');
+
+            // Handle drag state
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('dragover');
+                }, false);
+            });
+
+            // Handle file drop
+            dropzone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length > 0) {
+                    uploadExcelFile(files[0]);
+                }
+            });
+
+            // Handle file input change
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    uploadExcelFile(e.target.files[0]);
+                }
+            });
+        }
+
+        // Upload Excel File Ajax
+        function uploadExcelFile(file) {
+            setLoader(true, 'Загрузка и парсинг Excel...');
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => {
+                if (!res.ok) return res.json().then(data => { throw new Error(data.error || 'Ошибка при импорте Excel') });
+                return res.json();
+            })
+            .then(data => {
+                showToast(data.message);
+                document.getElementById('active-db-badge').textContent = `БД: ${file.name}`;
+                filtersInitialized = false; // allow filters to reload options
+                fetchData();
+            })
+            .catch(err => {
+                showToast(err.message, true);
+            })
+            .finally(() => {
+                setLoader(false);
+            });
+        }
+
+        // --- CHARTS DRAW LOGIC (CHART.JS) ---------------------------------------
+        function updateCharts(chartsData) {
+            // Colors matching Streamlit configuration
+            const colors = {
+                primary: '#2D3748',
+                accent: '#C9A84C',
+                accentLight: '#F0D98C',
+                accentDark: '#A07830',
+                success: '#38A169',
+                warning: '#D69E2E',
+                grey: '#718096'
+            };
+
+            // 1. Dynamics: Line/Bar combi
+            const dynamicsLabels = chartsData.dynamics.map(d => d.month);
+            const dynamicsSales = chartsData.dynamics.map(d => d.sales / 1000000); // in Millions
+            const sqmPrices = chartsData.dynamics.map(d => d.avg_sqm_price);
+
+            if (chartDynamics) chartDynamics.destroy();
+            const ctxDynamics = document.getElementById('chart-dynamics').getContext('2d');
+            
+            // Create gradients
+            const salesGradient = ctxDynamics.createLinearGradient(0, 0, 0, 400);
+            salesGradient.addColorStop(0, 'rgba(201, 168, 76, 0.4)');
+            salesGradient.addColorStop(1, 'rgba(201, 168, 76, 0.02)');
+
+            chartDynamics = new Chart(ctxDynamics, {
+                type: 'bar',
+                data: {
+                    labels: dynamicsLabels,
+                    datasets: [
+                        {
+                            label: 'Объем продаж (млн ₽)',
+                            data: dynamicsSales,
+                            backgroundColor: 'rgba(201, 168, 76, 0.65)',
+                            borderColor: colors.accent,
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            order: 2,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Средний кв. метр (₽)',
+                            data: sqmPrices,
+                            type: 'line',
+                            borderColor: colors.primary,
+                            borderWidth: 3,
+                            pointBackgroundColor: colors.accent,
+                            pointBorderColor: '#FFFFFF',
+                            pointBorderWidth: 1.5,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            tension: 0.35,
+                            fill: false,
+                            order: 1,
+                            yAxisID: 'ySqm'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { size: 11, family: 'Inter' },
+                                boxWidth: 15,
+                                usePointStyle: true,
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            padding: 10,
+                            bodyFont: { family: 'Inter' },
+                            titleFont: { family: 'Outfit', weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Объем продаж (млн ₽)', font: { family: 'Inter', weight: 600 } },
+                            grid: { color: '#EDF2F7' }
+                        },
+                        ySqm: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'Стоимость кв. метра (₽)', font: { family: 'Inter', weight: 600 } },
+                            grid: { drawOnChartArea: false } // only keep grid lines for left axis
+                        }
+                    }
+                }
+            });
+
+            // 2. Property Types: Donut
+            const typeLabels = chartsData.property_types.map(t => t.type);
+            const typeVolumes = chartsData.property_types.map(t => t.volume / 1000000); // Millions
+
+            if (chartTypes) chartTypes.destroy();
+            const ctxTypes = document.getElementById('chart-types').getContext('2d');
+            chartTypes = new Chart(ctxTypes, {
+                type: 'doughnut',
+                data: {
+                    labels: typeLabels,
+                    datasets: [{
+                        data: typeVolumes,
+                        backgroundColor: [
+                            colors.accent,
+                            '#4A5568',
+                            colors.accentLight,
+                            '#A0AEC0'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 10, family: 'Inter' },
+                                boxWidth: 10,
+                                padding: 10
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw.toFixed(2)} млн ₽`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            // 3. District Sales Volume: Horizontal Bar
+            const districtLabels = chartsData.districts.map(d => d.district);
+            const districtVolumes = chartsData.districts.map(d => d.sold_volume / 1000000);
+
+            if (chartDistricts) chartDistricts.destroy();
+            const ctxDistricts = document.getElementById('chart-districts').getContext('2d');
+            chartDistricts = new Chart(ctxDistricts, {
+                type: 'bar',
+                data: {
+                    labels: districtLabels,
+                    datasets: [{
+                        label: 'Сумма продаж',
+                        data: districtVolumes,
+                        backgroundColor: 'rgba(201, 168, 76, 0.8)',
+                        hoverBackgroundColor: colors.accent,
+                        borderRadius: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'млн Рублей', font: { family: 'Inter' } },
+                            grid: { color: '#EDF2F7' }
+                        },
+                        y: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // 4. Agent Leaderboard: Render DOM items
+            const leaderboard = document.getElementById('agent-leaderboard');
+            leaderboard.innerHTML = '';
+            
+            if (chartsData.agents.length === 0) {
+                leaderboard.innerHTML = `<div style="text-align: center; color: var(--text-secondary); padding: 2rem;">Нет данных об агентах</div>`;
+                return;
+            }
+
+            chartsData.agents.forEach((agent, index) => {
+                const row = document.createElement('div');
+                row.className = 'agent-row';
+                
+                const formattedSales = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(agent.total_sales);
+                const formattedAvg = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(agent.avg_deal);
+
+                row.innerHTML = `
+                    <div class="agent-rank">${index + 1}</div>
+                    <div class="agent-info">
+                        <div class="agent-name">${agent.agent}</div>
+                        <div class="agent-meta">Сделок: ${agent.deals_count} • Средний чек: ${formattedAvg}</div>
+                    </div>
+                    <div class="agent-value">${formattedSales}</div>
+                `;
+                leaderboard.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
